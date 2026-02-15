@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found</title>
+  <script>
+    // リクエストされたパスをクエリへ付けて index.html へ移行
+    const path = window.location.pathname
+    const base = '/vue-playground'
+    const relativePath = path.replace(base, '')
+
+    window.location.replace(
+      base + '/?p=' + encodeURIComponent(relativePath)
+    )
+  </script>
+</head>
+<body>
+  <h1>404 - Page Not Found</h1>
+  <p>リダイレクト中...</p>
+</body>
+</html>
