@@ -40,9 +40,10 @@ const maxLength = 300
 // 基準文字数（デフォルトは35文字）
 const referenceCharCount = ref(35)
 
-// 測定用の要素への参照（各テキストエリア用）
-const measurementRefs = ref<(HTMLSpanElement | null)[]>([null, null, null])
-const referenceMeasurementRef = ref<HTMLSpanElement | null>(null)
+// 測定用の不可視DOMの参照（各テキストエリア用）
+const measurementRefs = ref<(HTMLDivElement | null)[]>([null, null, null])
+const referenceMeasurementRef = ref<HTMLDivElement | null>(null)
+
 
 // 基準幅の測定結果
 const referenceWidth = ref(0)
@@ -258,14 +259,23 @@ onMounted(async () => {
       </div>
     </div>
 
-    <!-- 測定用の非表示要素 -->
-    <span ref="referenceMeasurementRef" class="measurement-span"></span>
-    <span
+    <!-- 基準線の測定用不可視DOM -->
+    <div
+      ref="referenceMeasurementRef"
+      class="measurement-span"
+    >
+      {{ referenceText }}
+    </div>
+
+    <!-- 各テキストエリアの測定用不可視DOM -->
+    <div
       v-for="(_, index) in textAreas"
       :key="index"
-      :ref="(el) => (measurementRefs[index] = el as HTMLSpanElement)"
+      :ref="(el) => (measurementRefs[index] = el as HTMLDivElement)"
       class="measurement-span"
-    ></span>
+    >
+      <!-- 各測定DOMには動的にテキストが設定される -->
+    </div>
   </div>
 </template>
 
@@ -274,6 +284,7 @@ onMounted(async () => {
   max-width: 1400px;
   margin: 0 auto;
   padding: 2rem;
+  overflow: auto;
 }
 
 .header {
@@ -316,6 +327,8 @@ h1 {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .control-group {
@@ -499,13 +512,20 @@ textarea.exceeds-reference {
   border-radius: 4px;
 }
 
-/* 測定用の非表示要素 */
+/* 測定用の不可視DOM */
 .measurement-span {
-  position: absolute;
-  visibility: hidden;
-  white-space: pre;
-  font-size: 16px;
-  font-family: 'Noto Sans JP', sans-serif;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  visibility: hidden !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  white-space: pre !important;
+  font-size: 16px !important;
+  font-family: 'Noto Sans JP', sans-serif !important;
+  z-index: -1000 !important;
 }
 
 /* レスポンシブ対応 */
